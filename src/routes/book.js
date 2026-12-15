@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.get('/books', async (req, res) => {
     try {
-        const book = await bookService.getBooks()
+        const book = await bookService.readBooks()
     } catch (error) {
         res.status(500).send(error)
     }
@@ -18,7 +18,7 @@ router.get('/books/:id', async (req, res) => {
         return res.status(400).send('Данные некорректны')
     }
     try {
-        const book = await bookService.getBookById(id)
+        const book = await bookService.readBookById(id)
         if (book) {
             res.json(book)
         } else {
@@ -44,6 +44,4 @@ router.post('/books', async (req,res) => {
     } catch (error) {
         res.status(500).send(error)
     }
-
-
 })

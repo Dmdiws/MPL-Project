@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.get('/authors', async (req, res) => {
     try {
-        const author = await authorService.getAuthors()
+        const author = await authorService.readAuthors()
     } catch (error) {
         res.status(500).send(error)
     }
@@ -18,7 +18,7 @@ router.get('/authors/:id', async (req, res) => {
         return res.status(400).send('Данные некорректны')
     }
     try {
-        const author = await authorService.getAuthorById(id)
+        const author = await authorService.readAuthorById(id)
         if (author) {
             res.json(author)
         } else {

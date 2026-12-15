@@ -1,11 +1,11 @@
 const pool = require('../db/db.js')
 
-const getBooks = async () => {
+const readBooks = async () => {
     const result = await pool.query('SELECT * FROM books');
     return result.rows;
 }
 
-const getBookById = async (int) => {
+const readBookById = async (id) => {
     const result = await pool.query('SELECT * FROM books WHERE id = $1', [id]);
     return result.rows[0]
 }
@@ -19,4 +19,4 @@ const postBook = async (name, author) => {
 }
 
 
-export {getBooks, getBookById, postBook}
+export {readBooks, readBookById, postBook};

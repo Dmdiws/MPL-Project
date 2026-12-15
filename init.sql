@@ -13,7 +13,7 @@ CREATE TABLE books (
 
 CREATE TABLE clients (
   client_id SERIAL PRIMARY KEY,
-  client_name VARCHAR(30) NOT NULL,
+  client_name VARCHAR(30) NOT NULL UNIQUE,
   client_pswd TEXT NOT NULL,
   client_description VARCHAR(100) DEFAULT NULL,
   registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -25,7 +25,7 @@ CREATE TABLE statistics (
   client_id INT NOT NULL,
   book_id INT NOT NULL,
   current_status VARCHAR(20) NOT NULL DEFAULT 'В процессе' CHECK (current_status IN ('Прочитано', 'Брошено', 'В процессе')),
-  mark VARCHAR(100),
+  mark TEXT DEFAULT NULL,
   started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   ended_at TIMESTAMPTZ DEFAULT NULL,
 
