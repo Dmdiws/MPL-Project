@@ -5,7 +5,7 @@ const readStatisticById = async (id) => {
     return result.rows[0]
 }
 
-const postStatistic = async (client_id,book_id, mark = null) => {
+const postStatistic = async (client_id,book_id, mark) => {
     const result = await pool.query('SELECT * FROM statistics WHERE client_id = $1 AND book_id = $2', [client_id, book_id])
     if (result.rows.length !== 0) {
         return null
@@ -17,27 +17,22 @@ const postStatistic = async (client_id,book_id, mark = null) => {
     return results.rows[0]
 }
 
-const updateStatisticStatus = async (id, new_status, book_id) => {
+const updateStatistic = async (id, new_status, book_id ,mark) => {
     const result = await pool.query('SELECT current_status FROM statistics WHERE client_id = $1 AND book_id = $2',[id,book_id])
     if (result.rows[0].current_status == new_status) {
         return null
     }
     if (result.rows[0].current_status === 'Прочитано') {
-        result = await pool.query('UPDATE statistics SET current_status = $1, ended_at = NOW() WHERE client_id = $2 AND book_id = $3 RETURNING *',[new_status,id,book_id])
+        result = await pool.query('UPDATE statistics SET current_status = $1, ended_at = NOW(), mark = $4 WHERE client_id = $2 AND book_id = $3 RETURNING *',[new_status,id,book_id, mark])
     } else {
-        result = await pool.query('UPDATE statistics SET current_status = $1 WHERE client_id = $2 AND book_id = $3 RETURNING *',[new_status,id, book_id])
+        result = await pool.query('UPDATE statistics SET current_status = $1, mark = $4 WHERE client_id = $2 AND book_id = $3 RETURNING *',[new_status,id, book_id, mark])
     }
     return result.rows[0]
 }
 
-const updateStatisticMark = async (id, new_mark) => {
-    const result = await pool.query('UPDATE statistics SET mark = $1 WHERE client_id = $2',[new_mark,id])
-    return result.rows[0]
-}
-
 const deleteStatistic = async (id, book_id) => {
-    const result = await pool.query('DELETE FROM statistics WHERE client_id = $1 AND book_id = $2 RETURNING *',[id, book_id])
-    return result.rows[0]
+    const result = await pool.query('DELETE FROM statistics WHERE client_id = $1 AND book_id = $2',[id, book_id])
+    return result.rowCount
 }
 
-export {readStatisticById, postStatistic, updateStatisticStatus, updateStatisticMark, deleteStatistic};
+module.exports = {readStatisticById, postStatistic, updateStatistic, deleteStatistic};

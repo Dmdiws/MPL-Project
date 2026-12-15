@@ -23,12 +23,14 @@ CREATE TABLE clients (
 CREATE TABLE statistics (
   stat_id SERIAL PRIMARY KEY,
   client_id INT NOT NULL,
-  book_id INT NOT NULL,
+  book_id INT NOT NULL ,
   current_status VARCHAR(20) NOT NULL DEFAULT 'В процессе' CHECK (current_status IN ('Прочитано', 'Брошено', 'В процессе')),
   mark TEXT DEFAULT NULL,
   started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   ended_at TIMESTAMPTZ DEFAULT NULL,
 
   FOREIGN KEY (client_id) REFERENCES clients (client_id) ON DELETE CASCADE,
-  FOREIGN KEY (book_id) REFERENCES books (book_id) ON DELETE CASCADE
+  FOREIGN KEY (book_id) REFERENCES books (book_id) ON DELETE CASCADE,
+
+  UNIQUE (client_id, book_id)
 );

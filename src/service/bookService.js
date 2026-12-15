@@ -6,7 +6,7 @@ const readBooks = async () => {
 }
 
 const readBookById = async (id) => {
-    const result = await pool.query('SELECT * FROM books WHERE id = $1', [id]);
+    const result = await pool.query('SELECT * FROM books WHERE book_id = $1', [id]);
     return result.rows[0]
 }
 
@@ -19,4 +19,4 @@ const postBook = async (name, author) => {
 }
 
 
-export {readBooks, readBookById, postBook};
+module.exports = {readBooks, readBookById, postBook};

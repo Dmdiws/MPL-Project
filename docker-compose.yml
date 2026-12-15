@@ -19,5 +19,6 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
 volumes:
   db-data:
