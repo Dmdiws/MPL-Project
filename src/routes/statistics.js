@@ -24,18 +24,17 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req,res) => {
     const { client_id, book_id, mark } = req.body
     const new_mark = mark || null
-    if (client_id <= 0 || book_id <= 0 ) {
+    if (client_id <= 0 || book_id <= 0 || !(new_mark !== null && typeof new_mark === 'string')) {
         return res.status(400).json({error: 'Invalid data'})
     }
     try {
-        const statistic = await statisticsService.postStatistic(client_id, book_id, new_mark)
+        const statistic = await statisticsService.postStatistic(client_id, book_id, new_mark.trim() || null)
         if (statistic) {
             res.json(statistic)
-        } else {
-            res.status(409).json({error: 'Conflict'})
         }
     } catch (error) {
-        res.status(500).json({error: 'Server error'})
+        if (error.code === '23505') res.status(409).json({error:'Statistic has already been created'})
+        else res.status(500).json({error: 'Server error'})
     }
 })
 
@@ -43,11 +42,11 @@ router.put('/', async (req,res) => {
     const { current_status, client_id, book_id, mark } = req.body
     const new_mark = mark || null
     const states = ['Прочитано', 'Брошено', 'В процессе']
-    if (!states.includes(current_status) || client_id <= 0 || book_id <= 0 ) {
+    if (!states.includes(current_status) || client_id <= 0 || book_id <= 0 || !(new_mark !== null && typeof new_mark === 'string')) {
         return res.status(400).json({error: 'Invalid data'})
     }
     try {
-        const statistic = await statisticsService.updateStatistic(client_id,current_status,book_id,new_mark)
+        const statistic = await statisticsService.updateStatistic(client_id,current_status,book_id,new_mark.trim() || null)
         if (statistic) {
             res.json(statistic)
         } else {
