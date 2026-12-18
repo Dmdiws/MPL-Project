@@ -1,8 +1,29 @@
 services:
   # backend:
-  #   #TODO
+  #   build: .
+  #   ports:
+  #     - "${PORT}:${PORT}"
+  #   environment:
+  #     PORT: ${PORT}
+  #     DB_HOST: db
+  #     DB_PORT: 5432
+  #     DB_USER: ${DB_USER}
+  #     DB_PASSWORD: ${DB_PASSWORD}
+  #     DB_NAME: ${DB_NAME}
+  #     CH_HOST: clickhouse
+  #     CH_PORT: 8123
+  #     CH_USER: ${CH_USER}
+  #     CH_PASSWORD: ${CH_PASSWORD}
+  #     CH_NAME: ${CH_NAME}
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     clickhouse:
+  #       condition: service_healthy
   # frontend:
-  #   #TODO
+  #   depends_on:
+  #     backend:
+  #       service_started
   db:
     image: postgres:19.0
     ports:
@@ -18,7 +39,24 @@ services:
       retries: 5
     volumes:
       - db-data:/var/lib/postgresql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+      - ./src/db/scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./src/db/scripts/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+  clickhouse:
+    image: clickhouse:26.10
+    ports:
+      - "${CH_PORT}:8123"
+    environment:
+      CLICKHOUSE_USER: ${CH_USER}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+      CLICKHOUSE_DB: ${CH_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client -u $${CLICKHOUSE_USER} --password $${CLICKHOUSE_PASSWORD} -d $${CLICKHOUSE_DB} -q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      - ./src/db/scripts/clickhouse-init.sql:/docker-entrypoint-initdb.d/init.sql
 volumes:
   db-data:
+  ch-data:
